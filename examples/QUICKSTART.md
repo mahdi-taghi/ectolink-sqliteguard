@@ -12,3 +12,25 @@ python -I examples/quickstart.py
 Expected: `status` is `PASS`. Restore the fictional database to a new file, verify the total of 180 and refuse an existing destination. The demonstration includes deliberate negative outcomes that the script verifies; it is not a performance benchmark.
 
 For contributors, install the checked-out source (`python -m pip install --no-deps .`) in a separate virtual environment, run `python -I -m unittest discover -s tests -v`, then run `python -I examples/quickstart.py --development`. The development flag explicitly permits the installed source version instead of the pinned public version. Review [SECURITY.md](../SECURITY.md) and [CONTRIBUTING.md](../CONTRIBUTING.md) before submitting reports. Use sanitized fictional examples only.
+
+## Check a local snapshot destination
+
+SQLiteGuard needs enough free space, permission to create files, **and** filesystem support for hard links. These are separate checks: a writable directory can still reject hard links, and a successful link test does not prove there is enough space for a database snapshot. Keep the database and local snapshot on a trusted, stationary filesystem. This small preflight uses only fresh temporary files, never a live database:
+
+```python
+import os
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory(dir="/path/to/snapshot/parent") as directory:
+    source = Path(directory, "fictional-source")
+    target = Path(directory, "fictional-link")
+    source.write_bytes(b"fictional test")  # checks create permission
+    os.link(source, target)                  # checks hard-link support
+    assert target.read_bytes() == source.read_bytes()
+# TemporaryDirectory removes both files even if the check raises.
+```
+
+Replace the parent path with the intended **local** destination parent. Run an equivalent check for the restore destination's filesystem. Check available space separately using your operating system's disk tools; the required space depends on the database and snapshot. A verified local snapshot confirms the local copy, but it is not independent disaster recovery: keep a separate backup on another device or system.
+
+If backup or restore fails, report the operating system, filesystem type, SQLiteGuard version, and a sanitized exception message. Remove database contents, personal paths, and credentials from reports. Do not retry by overwriting an existing destination or bypassing a refusal.
