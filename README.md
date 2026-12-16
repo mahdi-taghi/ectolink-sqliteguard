@@ -1,6 +1,8 @@
 # EctoLink SQLiteGuard
 
-**Release candidate 0.1.0rc1.** Python 3.13 initially supported; Linux acceptance completed, Windows acceptance required for this revision.
+[Run a reproducible fictional example](examples/QUICKSTART.md) · [Report a bug](https://github.com/kristianalbertyn-svg/ectolink-sqliteguard/issues/new/choose)
+
+**Release candidate 0.1.0rc1.** Python 3.13 initially supported; Linux and Windows maintainer acceptance completed with 10/10 tests on each platform. Independent user acceptance remains outstanding.
 
 Use SQLite online backup, verify integrity and file digest, publish to a new snapshot folder, restore only to a new file. No automatic pruning or restore.
 
