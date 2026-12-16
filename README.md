@@ -2,7 +2,7 @@
 
 [Run a reproducible fictional example](examples/QUICKSTART.md) · [Report a bug](https://github.com/kristianalbertyn-svg/ectolink-sqliteguard/issues/new/choose)
 
-**Release candidate 0.1.0rc1.** Python 3.13 initially supported; Linux and Windows maintainer acceptance completed with 10/10 tests on each platform. Independent user acceptance remains outstanding.
+**Release candidate 0.1.0rc2.** Targets Python 3.11–3.13. The preceding [runtime probe](https://github.com/kristianalbertyn-svg/ectolink-sqliteguard/actions/runs/49923406067) passed 10 tests and a fictional quickstart in each of four Linux/Windows Python 3.11/3.12 environments. Independent user acceptance remains outstanding.
 
 Use SQLite online backup, verify integrity and file digest, publish to a new snapshot folder, restore only to a new file. No automatic pruning or restore.
 
@@ -17,6 +17,8 @@ python -m ectolink_sqliteguard restore snapshot restored.db
 Run `python -m ectolink_sqliteguard --help` for command options. Exit 2 indicates handled input or operational errors. Successful checks return 0.
 
 ## Scope and limitations
+
+Python compatibility does not certify the bundled SQLite engine. Before using WAL databases with concurrent writers or checkpointing, verify that all participating SQLite runtimes include the upstream [WAL-reset corruption fix](https://sqlite.org/wal.html#the_wal_reset_bug) (3.51.3 or later, documented backports or vendor-confirmed fixes). Otherwise quiesce database activity and checkpoint through the owning application before backup; never delete WAL/SHM files manually. The regression suite does not establish concurrent-WAL safety.
 
 Bounds: database 2 GiB, backup progress deadline ~60 seconds, integrity progress deadline ~60 seconds; hashing/copying not wall-clock bounded. Requires same-filesystem hard links for publication. Trusted stationary destination; a crash may leave incomplete folder without manifest. No destructive retention, encryption, scheduling or replication. Read-only SQLite may use existing WAL/SHM; do not sync live database/WAL. Same-disk snapshot is not disaster recovery.
 

@@ -2,10 +2,10 @@
 
 This example uses the real installed package, not a browser simulation. It creates fictional inputs in a new temporary directory, checks expected outcomes, then cleans up. No download of research data is required.
 
-Use Python 3.13 (the initial supported minor version). From the repository root, create and activate a virtual environment (on Windows PowerShell: `py -3.13 -m venv .venv` then `.\.venv\Scripts\Activate.ps1`; on Linux: `python3.13 -m venv .venv` then `source .venv/bin/activate`). If activation is restricted, invoke the virtual environment's Python executable directly.
+Use a supported Python 3.11–3.13 runtime; the commands below use Python 3.13 as an example. From the repository root, create and activate a virtual environment (on Windows PowerShell: `py -3.13 -m venv .venv` then `.\.venv\Scripts\Activate.ps1`; on Linux: `python3.13 -m venv .venv` then `source .venv/bin/activate`). If activation is restricted, invoke the virtual environment's Python executable directly.
 
 ```sh
-python -m pip install ectolink-sqliteguard==0.1.0rc1
+python -m pip install ectolink-sqliteguard==0.1.0rc2
 python -I examples/quickstart.py
 ```
 

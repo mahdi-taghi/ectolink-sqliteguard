@@ -1,7 +1,7 @@
 """Verified local SQLite snapshots and non-overwriting restores."""
 import argparse,contextlib,hashlib,json,os,shutil,sqlite3,sys,tempfile,time
 from pathlib import Path
-__version__='0.1.0rc1'
+__version__='0.1.0rc2'
 MAX=2*1024**3
 
 def regular(p):

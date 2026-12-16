@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below and record the version you used."
+title: "EctoLink SQLiteGuard"
+type: software
+authors:
+  - name: EctoLink
+version: "0.1.0rc2"
+license: Apache-2.0
+repository-code: "https://github.com/kristianalbertyn-svg/ectolink-sqliteguard"
+url: "https://pypi.org/project/ectolink-sqliteguard/"

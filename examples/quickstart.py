@@ -50,7 +50,7 @@ def main():
     a = p.parse_args()
     installed = version('ectolink-sqliteguard')
     if not a.development:
-        require(installed == '0.1.0rc1', 'Install the exact release described in QUICKSTART.md')
+        require(installed == '0.1.0rc2', 'Install the exact release described in QUICKSTART.md')
     with tempfile.TemporaryDirectory(prefix='ectolink_example_') as temp:
         print(json.dumps({'version': installed, 'status': 'PASS', 'evidence': sqliteguard(Path(temp))}, indent=2))
 
