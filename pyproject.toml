@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ectolink-sqliteguard"
+version = "0.1.0rc1"
+description = "Verified local SQLite snapshots and restore"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+
+[project.urls]
+Repository = "https://github.com/kristianalbertyn-svg/ectolink-sqliteguard"
+Issues = "https://github.com/kristianalbertyn-svg/ectolink-sqliteguard/issues"
+
+[project.scripts]
+ectolink-sqliteguard = "ectolink_sqliteguard:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
