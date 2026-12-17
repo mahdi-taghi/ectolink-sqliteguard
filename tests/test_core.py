@@ -1,4 +1,5 @@
 import tempfile,sqlite3,unittest,json
+from contextlib import closing
 from pathlib import Path
 from ectolink_sqliteguard import backup,restore,verify
 class Tests(unittest.TestCase):
@@ -8,6 +9,32 @@ class Tests(unittest.TestCase):
             try:
                 backup(src,p/'snapshot');self.assertEqual(verify(p/'snapshot')['integrity'],'ok');restore(p/'snapshot',p/'restored.db');c=sqlite3.connect(p/'restored.db');self.assertEqual(c.execute('select * from t').fetchall(),[(1,)]);c.close();self.assertEqual(db.execute('select * from t').fetchall(),[(1,),(2,)])
             finally:db.rollback();db.close()
+
+    def test_roundtrip_with_unicode_and_spaces(self):
+        with tempfile.TemporaryDirectory() as t:
+            src = Path(t) / "café inventory.db"
+            snapshot = Path(t) / "保存 copy"
+            restored = Path(t) / "restored 庫.db"
+            rows = [(1, "pear"), (2, "apple")]
+            with closing(sqlite3.connect(src)) as db:
+                db.execute("CREATE TABLE fruit (id INTEGER PRIMARY KEY, name TEXT)")
+                db.executemany("INSERT INTO fruit VALUES (?, ?)", rows)
+                db.commit()
+
+            backup(src, snapshot)
+            self.assertRaises(FileExistsError, backup, src, snapshot)
+            self.assertEqual(verify(snapshot)["integrity"], "ok")
+            restore(snapshot, restored)
+            query = "SELECT id, name FROM fruit ORDER BY id"
+            with closing(sqlite3.connect(restored)) as db:
+                self.assertEqual(db.execute(query).fetchall(), rows)
+                db.execute("INSERT INTO fruit VALUES (3, 'plum')")
+                db.commit()
+
+            self.assertRaises(FileExistsError, restore, snapshot, restored)
+            with closing(sqlite3.connect(restored)) as db:
+                self.assertEqual(db.execute(query).fetchall(), rows + [(3, "plum")])
+
     def test_tamper_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as t:
             p=Path(t);src=p/'live.db';db=sqlite3.connect(src);db.execute('create table t(x)');db.close();backup(src,p/'snap');self.assertRaises(FileExistsError,backup,src,p/'snap');out=p/'out';out.write_text('keep');self.assertRaises(FileExistsError,restore,p/'snap',out);self.assertEqual(out.read_text(),'keep');d=p/'snap'/'database.sqlite3';d.write_bytes(d.read_bytes()+b'bad');self.assertRaises(ValueError,verify,p/'snap');self.assertRaises(ValueError,restore,p/'snap',p/'new');self.assertFalse((p/'new').exists())
