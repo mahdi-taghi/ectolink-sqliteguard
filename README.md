@@ -16,6 +16,32 @@ python -m ectolink_sqliteguard restore snapshot restored.db
 
 Run `python -m ectolink_sqliteguard --help` for command options. Exit 2 indicates handled input or operational errors. Successful checks return 0.
 
+## Recover from an incomplete snapshot
+
+A crash can leave a snapshot directory with `database.sqlite3` but no
+`manifest.json`. Without a valid manifest, SQLiteGuard cannot verify the
+published snapshot. Keep the directory and the original database intact.
+Do not invent a manifest or reuse the incomplete directory.
+
+Try this in an empty temporary directory with a fictional database. The copy
+simulates an interrupted publication. Both `verify` and `restore` should report
+`Regular file required` and exit with status 2. No restore file should appear.
+
+```sh
+python -c "import sqlite3; db = sqlite3.connect('source.db'); db.execute('CREATE TABLE fruit (name TEXT)'); db.close()"
+mkdir incomplete
+cp source.db incomplete/database.sqlite3
+python -m ectolink_sqliteguard verify incomplete
+python -m ectolink_sqliteguard restore incomplete restored.db
+test ! -e restored.db
+python -m ectolink_sqliteguard backup source.db fresh
+python -m ectolink_sqliteguard verify fresh
+```
+
+The last two commands take a new snapshot from the original database in a
+different directory and verify it. If the original is unavailable, preserve
+the incomplete directory and look for a previously verified snapshot.
+
 ## Scope and limitations
 
 Python compatibility does not certify the bundled SQLite engine. Before using WAL databases with concurrent writers or checkpointing, verify that all participating SQLite runtimes include the upstream [WAL-reset corruption fix](https://sqlite.org/wal.html#the_wal_reset_bug) (3.51.3 or later, documented backports or vendor-confirmed fixes). Otherwise quiesce database activity and checkpoint through the owning application before backup; never delete WAL/SHM files manually. The regression suite does not establish concurrent-WAL safety.

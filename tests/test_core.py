@@ -48,6 +48,25 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             p=Path(t);a=p/'live.db';c=sqlite3.connect(a);c.execute('create table t(x)');c.close();backup(a,p/'snap');side=p/'out.db-wal';side.write_bytes(b'stale');self.assertRaises(FileExistsError,restore,p/'snap',p/'out.db');self.assertFalse((p/'out.db').exists());self.assertEqual(side.read_bytes(),b'stale')
 
+    def test_incomplete_snapshot_preserved_without_manifest(self):
+        with tempfile.TemporaryDirectory() as t:
+            snapshot = Path(t) / "incomplete"
+            snapshot.mkdir()
+            database = snapshot / "database.sqlite3"
+            with closing(sqlite3.connect(database)) as db:
+                db.execute("CREATE TABLE fruit (name TEXT)")
+            before = database.read_bytes()
+            destination = Path(t) / "restored.db"
+
+            with self.assertRaisesRegex(ValueError, "Regular file required"):
+                verify(snapshot)
+            with self.assertRaisesRegex(ValueError, "Regular file required"):
+                restore(snapshot, destination)
+
+            self.assertFalse(destination.exists())
+            self.assertFalse((snapshot / "manifest.json").exists())
+            self.assertEqual(database.read_bytes(), before)
+
     def test_duplicate_manifest_key_refused(self):
         with tempfile.TemporaryDirectory() as t:
             p=Path(t);a=p/'live.db';c=sqlite3.connect(a);c.execute('create table t(x)');c.close();backup(a,p/'snap')
